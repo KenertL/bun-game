@@ -9,7 +9,8 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const MIN = 1;
-const MAX = 10;
+const MIN_MAX = 2; // madalaim lubatud maksimaalne number
+const MAX_LIMIT = 1000; // kõrgeim lubatud maksimaalne number
 const TOP_N = 10;
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const LEADERBOARD_FILE = join(__dirname, "leaderboard.json");
@@ -32,7 +33,7 @@ const line = (n = WIDTH) => style.gray("─".repeat(n));
 
 function banner() {
   const title = "G U E S S   T H E   N U M B E R";
-  const subtitle = `pick ${MIN}–${MAX} · fewer misses = better score`;
+  const subtitle = "fewer misses = better score";
   const pad = (s: string) => s + " ".repeat(Math.max(0, WIDTH - 4 - s.length));
   console.log();
   console.log(style.cyan("┌" + "─".repeat(WIDTH - 2) + "┐"));
@@ -103,19 +104,28 @@ function printBoard(board: Entry[], highlight?: string) {
 }
 
 // ---------- mäng ----------
-async function playRound(rl: ReturnType<typeof createInterface>): Promise<number> {
-  const secret = Math.floor(Math.random() * (MAX - MIN + 1)) + MIN;
+async function askMax(rl: ReturnType<typeof createInterface>): Promise<number> {
+  while (true) {
+    const answer = (await rl.question(style.cyan("> ") + style.bold("Maksimaalne number: "))).trim();
+    const max = Number(answer);
+    if (Number.isInteger(max) && max >= MIN_MAX && max <= MAX_LIMIT) return max;
+    console.log(style.yellow(`  Sisesta täisarv ${MIN_MAX} ja ${MAX_LIMIT} vahel.`));
+  }
+}
+
+async function playRound(rl: ReturnType<typeof createInterface>, max: number): Promise<number> {
+  const secret = Math.floor(Math.random() * (max - MIN + 1)) + MIN;
   let misses = 0;
 
-  console.log(style.dim(`  Mõtlesin arvu ${MIN} ja ${MAX} vahel.`));
+  console.log(style.dim(`  Mõtlesin arvu ${MIN} ja ${max} vahel.`));
   console.log();
 
   while (true) {
     const answer = (await rl.question(style.cyan("> ") + style.bold("Sinu arvamine: "))).trim();
     const guess = Number(answer);
 
-    if (!Number.isInteger(guess) || guess < MIN || guess > MAX) {
-      console.log(style.yellow(`  Sisesta täisarv ${MIN} ja ${MAX} vahel.`));
+    if (!Number.isInteger(guess) || guess < MIN || guess > max) {
+      console.log(style.yellow(`  Sisesta täisarv ${MIN} ja ${max} vahel.`));
       continue;
     }
 
@@ -146,11 +156,13 @@ async function main() {
   }
   name = name.slice(0, 20);
 
+  const max = await askMax(rl);
+
   let board = loadBoard();
   printBoard(board, name);
 
   while (true) {
-    const misses = await playRound(rl);
+    const misses = await playRound(rl, max);
     board = recordResult(board, name, misses);
     printBoard(board, name);
 
