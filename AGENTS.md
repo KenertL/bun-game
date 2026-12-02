@@ -55,7 +55,7 @@ bun index.ts
 Automaatteste pole. Kontrolli muudatusi käsitsi: `bun index.ts`, mängi üks ring läbi ja vaata, et edetabel uueneb.
 
 - **Ära testi päris `leaderboard.json` peal** – kopeeri `index.ts` ajutisse kausta ja käivita seal (edetabeli fail tekib skripti kõrvale).
-- Teadaolev piirang: Buniga ei tööta toru kaudu antud sisend (`"nimi`n5" | bun index.ts`) – `readline/promises` lõpetab pärast esimest küsimust. Interaktiivselt töötab normaalselt.
+- Teadaolev piirang: Buniga ei tööta toru (pipe) kaudu antav sisend, nt `printf 'Mari\n5\n' | bun index.ts` – `readline/promises` lõpetab pärast esimest küsimust. Interaktiivselt töötab normaalselt.
 
 ## Git
 
@@ -68,5 +68,18 @@ Automaatteste pole. Kontrolli muudatusi käsitsi: `bun index.ts`, mängi üks ri
   3. **Tegelik tulemus** – mis juhtub, koos veateate või väljundi tekstiga (kopeeritult).
   4. **Keskkond** – Bun/Node versioon, operatsioonisüsteem, terminal (nt `bun --version`).
   5. **Acceptance criteria** – kontrollitav tingimus, et viga on parandatud (nt „Pärast mängu lõppu näitab edetabel uut tulemust“).
+- **Tööharud:** iga muudatus tehakse eraldi tööharus, mitte otse `main`-is. Harul on nimi `issue-<number>-lühike-kirjeldus` (nt `issue-4-edetabeli-uuendus`). Muudatused tehakse ainult selles harus.
+
+### Töövoog (iga muudatus)
+
+1. Kontrolli duplikaate (vt ülal).
+2. Tee GitHubi issue Connextra pealkirjaga ja acceptance criteria'ga (vt ülal).
+3. Loo tööharu `main`-ist ja tee muudatus selles harus. Testi käsitsi (vt „Testimine“) ja kontrolli acceptance criteria'd.
+4. **Küsi kasutajalt kinnitus.** Ilma kinnituseta ära ühenda, ära push'i ega sulge issue'd.
+5. Pärast kinnitust ühenda tööharu `main`-iga **ühe commit'ina** (squash). Commit'i sõnumis viidatakse issue'le.
+6. Push `origin main`.
+7. Sulge issue (commit'i sõnumis `Closes #<number>` või käsitsi).
+8. Kustuta tööharu nii lokaalselt kui `origin`-ist.
+
 - Remote: `https://github.com/KenertL/bun-game` (haru `main`).
 - Windowsis ei pruugi `git` ja `bun` olla agendi shelli PATH-is: kasuta vajadusel `C:\Program Files\Git\cmd\git.exe` ja `%USERPROFILE%\.bun\bin\bun.exe`.
